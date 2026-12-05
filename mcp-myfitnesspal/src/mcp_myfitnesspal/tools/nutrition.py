@@ -8,7 +8,7 @@ from typing import Any
 import myfitnesspal  # type: ignore[import-untyped]
 from mcp.types import TextContent, Tool
 
-from mcp_myfitnesspal.exceptions import validate_day_shape
+from mcp_myfitnesspal.exceptions import scrape_guard, validate_day_shape
 from mcp_myfitnesspal.validation import validate_date, validate_date_range
 
 
@@ -33,7 +33,8 @@ def get_nutrition_diary(
 ) -> list[TextContent]:
     date_str = arguments["date"]
     validate_date(date_str)
-    day = client.get_date(date.fromisoformat(date_str))
+    with scrape_guard(f"diary for {date_str}"):
+        day = client.get_date(date.fromisoformat(date_str))
     return _json_result(_serialise_day(day, date_str))
 
 
@@ -47,7 +48,8 @@ def get_nutrition_summary(
     end = date.fromisoformat(end_str)
     rows = []
     while current <= end:
-        day = client.get_date(current)
+        with scrape_guard(f"diary for {current}"):
+            day = client.get_date(current)
         validate_day_shape(day, str(current))
         rows.append({"date": str(current), "totals": day.totals})
         current += timedelta(days=1)

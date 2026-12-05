@@ -8,6 +8,7 @@ from typing import Any
 import myfitnesspal  # type: ignore[import-untyped]
 from mcp.types import TextContent, Tool
 
+from mcp_myfitnesspal.exceptions import scrape_guard
 from mcp_myfitnesspal.validation import validate_date_range
 
 
@@ -19,11 +20,12 @@ def get_weight_log(client: myfitnesspal.Client, arguments: dict[str, str]) -> li
     start_str = arguments["start_date"]
     end_str = arguments["end_date"]
     validate_date_range(start_str, end_str)
-    measurements = client.get_measurements(
-        "Weight",
-        date.fromisoformat(start_str),
-        date.fromisoformat(end_str),
-    )
+    with scrape_guard("weight log"):
+        measurements = client.get_measurements(
+            "Weight",
+            date.fromisoformat(start_str),
+            date.fromisoformat(end_str),
+        )
     entries = [{"date": str(d), "weight": w} for d, w in sorted(measurements.items())]
     return _json_result(entries)
 
