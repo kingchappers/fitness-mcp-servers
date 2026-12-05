@@ -59,3 +59,12 @@ def test_get_weight_log_rejects_bad_end_date() -> None:
 def test_tools_list_contains_get_weight_log() -> None:
     names = {t.name for t in TOOLS}
     assert "get_weight_log" in names
+
+
+def test_get_weight_log_reports_scrape_failure_as_shape_error() -> None:
+    from mcp_myfitnesspal.exceptions import MFPShapeError
+
+    client = MagicMock()
+    client.get_measurements.side_effect = KeyError("dehydratedState")
+    with pytest.raises(MFPShapeError, match="login.py"):
+        DISPATCH["get_weight_log"](client, {"start_date": "2026-02-20", "end_date": "2026-02-25"})
